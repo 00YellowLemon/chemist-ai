@@ -66,6 +66,20 @@ export default function Home() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Auto-close sidebar on mobile on initial load
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setIsSidebarOpen(false);
+    }
+  }, []);
+
+  // Helper to close sidebar on mobile
+  const closeSidebarOnMobile = () => {
+    if (typeof window !== 'undefined' && window.innerWidth < 768) {
+      setIsSidebarOpen(false);
+    }
+  };
+
   // Load threads from LocalStorage on mount
   useEffect(() => {
     const saved = localStorage.getItem("chemist_ai_threads");
@@ -113,6 +127,7 @@ export default function Home() {
     setActiveThreadId(newThreadId);
     setAttachedImage(null);
     setCurrentNode(null);
+    closeSidebarOnMobile();
   };
 
   // Delete a thread
@@ -477,13 +492,21 @@ export default function Home() {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-[#070b13] text-slate-100 font-sans">
+    <div className="flex h-[100dvh] w-screen overflow-hidden bg-[#070b13] text-slate-100 font-sans">
       
+      {/* Mobile Sidebar Overlay */}
+      {isSidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/60 z-20 md:hidden transition-opacity"
+          onClick={() => setIsSidebarOpen(false)}
+        />
+      )}
+
       {/* Sidebar Panel */}
       <aside
         className={`${
-          isSidebarOpen ? "w-80 flex-shrink-0" : "w-0 overflow-hidden"
-        } glass-panel border-r border-white/5 flex flex-col h-full transition-all duration-300 ease-in-out z-20`}
+          isSidebarOpen ? "translate-x-0 w-80 flex-shrink-0" : "-translate-x-full w-80 md:w-0 md:translate-x-0"
+        } fixed md:relative top-0 left-0 bottom-0 overflow-hidden glass-panel border-r border-white/5 flex flex-col h-full transition-all duration-300 ease-in-out z-30`}
       >
         {/* Sidebar Header */}
         <div className="p-4 border-b border-white/5 flex items-center justify-between">
@@ -526,6 +549,7 @@ export default function Home() {
                     setActiveThreadId(t.id);
                     setAttachedImage(null);
                     setCurrentNode(null);
+                    closeSidebarOnMobile();
                   }}
                   role="button"
                   tabIndex={0}
@@ -535,6 +559,7 @@ export default function Home() {
                       setActiveThreadId(t.id);
                       setAttachedImage(null);
                       setCurrentNode(null);
+                      closeSidebarOnMobile();
                     }
                   }}
                   className={`w-full text-left flex items-start justify-between gap-3 p-3 rounded-xl transition-all duration-200 group relative cursor-pointer select-none ${
@@ -583,31 +608,32 @@ export default function Home() {
         
         {/* Header Bar */}
         <header className="h-14 border-b border-white/5 bg-slate-950/30 flex items-center justify-between px-4 z-10">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 overflow-hidden">
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-              className="p-1.5 rounded-lg hover:bg-white/5 transition-all text-slate-400 hover:text-white"
+              className="p-1.5 rounded-lg hover:bg-white/5 transition-all text-slate-400 hover:text-white shrink-0"
               title="Toggle sidebar"
             >
               <Menu className="h-5 w-5" />
             </button>
-            <div className="flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <div>
-                <h2 className="text-xs font-semibold text-white">
+            <div className="flex items-center gap-2 overflow-hidden">
+              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+              <div className="overflow-hidden">
+                <h2 className="text-xs font-semibold text-white truncate">
                   {activeThread ? activeThread.title : "Chemist AI Chat"}
                 </h2>
-                <p className="text-[9px] text-slate-400 leading-none">
+                <p className="text-[9px] text-slate-400 leading-none truncate">
                   Pharmacy Assistant Engine v1.0
                 </p>
               </div>
             </div>
           </div>
           
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <div className="text-[10px] text-slate-500 flex items-center gap-1.5 border border-white/5 bg-white/[0.01] px-2.5 py-1 rounded-full">
-              <Lock className="h-2.5 w-2.5" />
-              Local Storage Secured
+              <Lock className="h-2.5 w-2.5 shrink-0" />
+              <span className="hidden sm:inline">Local Storage Secured</span>
+              <span className="sm:hidden">Secured</span>
             </div>
           </div>
         </header>
